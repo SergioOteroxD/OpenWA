@@ -195,6 +195,13 @@ services:
     labels:
       - 'com.openwa.service=api'
       - 'com.openwa.core=true'
+      # openwa-api sits on 3 networks (openwa-network, internal-docker, and the PaaS's own
+      # per-project network). Traefik's Docker provider can't reliably disambiguate which
+      # network IP to use for a multi-network container without this — it can silently pick
+      # an IP on a network the proxy itself isn't attached to, which makes requests hang
+      # instead of erroring. COOLIFY_RESOURCE_UUID is Coolify's own magic env var matching
+      # the external network name it creates per app; empty (harmless) outside Coolify.
+      - 'traefik.docker.network=${COOLIFY_RESOURCE_UUID:-}'
 
   # The dashboard SPA is now bundled into the openwa-api image and served by NestJS on the
   # same port (2785) — there is no separate dashboard container. Reach it at the openwa-api
